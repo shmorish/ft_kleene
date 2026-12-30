@@ -26,7 +26,7 @@ go test ./...                    # 全テスト
 | 10 | `PalindromeAcceptor` | `s` | O(n²) | O(n) |
 | 11 | `MyCsgAcceptor` | `s` | O(n²) | O(n) |
 
-ex06〜09の本体は`automaton/`にある。
+ex06〜09は本体もテストも`automaton/`にある。この4問のテストだけを実行するには`go test -v ./automaton`を使う。
 
 ## 考え方
 

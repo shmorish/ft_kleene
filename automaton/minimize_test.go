@@ -72,22 +72,6 @@ func step(dfa DFA, s int, c rune) int {
 	return -1
 }
 
-// sameLanguage は、状態 s と t から長さ depth 以下の全文字列を読んだ結果が一致するかを返す。
-func sameLanguage(a, b DFA, s, t, depth int) bool {
-	if a.Finals[s] != b.Finals[t] {
-		return false
-	}
-	if depth == 0 {
-		return true
-	}
-	for _, c := range a.Alphabet {
-		if !sameLanguage(a, b, step(a, s, c), step(b, t, c), depth-1) {
-			return false
-		}
-	}
-	return true
-}
-
 // naiveMinimalCount は、状態の組を総当たりで区別して最小の状態数を数える。
 func naiveMinimalCount(dfa DFA) int {
 	type pair struct{ s, t int }
@@ -138,6 +122,7 @@ func naiveMinimalCount(dfa DFA) int {
 
 func TestMinimizeRandomDFA(t *testing.T) {
 	r := rand.New(rand.NewSource(42))
+	inputs := words("abc", 7)
 	for i := 0; i < 500; i++ {
 		dfa := randomDFA(r)
 		before := fmt.Sprintf("%#v", dfa)
@@ -145,8 +130,10 @@ func TestMinimizeRandomDFA(t *testing.T) {
 		if fmt.Sprintf("%#v", dfa) != before {
 			t.Fatalf("入力が変更された:\n%s", before)
 		}
-		if !sameLanguage(dfa, got, 0, 0, 7) {
-			t.Fatalf("言語が変わった:\n%v->\n%v", dfa, got)
+		for _, w := range inputs {
+			if dfa.Accepts(w) != got.Accepts(w) {
+				t.Fatalf("%q の受理結果が変わった:\n%v->\n%v", w, dfa, got)
+			}
 		}
 		if want := naiveMinimalCount(dfa); len(got.Next) != want {
 			t.Fatalf("状態数 %d, want %d:\n%v->\n%v", len(got.Next), want, dfa, got)

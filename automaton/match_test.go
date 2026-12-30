@@ -22,15 +22,11 @@ func words(alphabet string, max int) []string {
 func TestMatchAgainstRegexp(t *testing.T) {
 	inputs := words("abc", 5)
 	for _, regex := range words("ab*+", 5) {
-		// 標準の regexp は a** を拒否するので、比較できるものだけを使う。
-		want, err := regexp.Compile(`\A(?:` + regex + `)\z`)
-		if err != nil || (regex != "" && (regex[0] == '*' || regex[0] == '+')) {
-			continue
-		}
 		nfa, err := BuildNFA(regex)
 		if err != nil {
-			t.Fatalf("%q: %v", regex, err)
+			continue // 先頭や連続の演算子。エラーになることは TestBuildNFAErrors で確かめる
 		}
+		want := regexp.MustCompile(`\A(?:` + regex + `)\z`)
 		dfa := NFAToDFA(nfa)
 		small := MinimizeDFA(dfa)
 		for _, s := range inputs {
@@ -47,7 +43,7 @@ func TestIsStrValidForRegex(t *testing.T) {
 		want     bool
 	}{
 		{"ab+", "a", false}, {"ab+", "abb", true}, {"", "", true}, {"", "a", false},
-		{"a+ b*", "aa ", true}, {"a**", "", true}, {"a++", "", false}, {"a", "a\n", false}, {"a*", "é", false},
+		{"a+ b*", "aa ", true}, {"a", "a\n", false}, {"a*", "é", false},
 	} {
 		got, err := IsStrValidForRegex(c.regex, c.s)
 		if err != nil || got != c.want {

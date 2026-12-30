@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestPalindromeAcceptor(t *testing.T) {
 	for s, want := range map[string]bool{
@@ -15,11 +18,9 @@ func TestPalindromeAcceptor(t *testing.T) {
 }
 
 func reverse(s string) string {
-	r := ""
-	for i := 0; i < len(s); i++ {
-		r = s[i:i+1] + r
-	}
-	return r
+	r := []byte(s)
+	slices.Reverse(r)
+	return string(r)
 }
 
 // {a,b,c} の長さ0〜8の全文字列で、逆順にして比べた結果と一致するか。

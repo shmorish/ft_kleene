@@ -48,20 +48,6 @@ finals: q0
 	}
 }
 
-func TestBuildNFARepeatedOperators(t *testing.T) {
-	for regex, same := range map[string]string{"a**": "a*", "a+*": "a*", "a*+": "a*", "a++": "a+"} {
-		got, err := BuildNFA(regex)
-		if err != nil {
-			t.Errorf("BuildNFA(%q): %v", regex, err)
-			continue
-		}
-		want, _ := BuildNFA(same)
-		if got.String() != want.String() {
-			t.Errorf("BuildNFA(%q) =\n%swant\n%s", regex, got, want)
-		}
-	}
-}
-
 func TestBuildNFAAcceptsWholeAlphabet(t *testing.T) {
 	for c := rune(0); c < 256; c++ {
 		valid := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == ' ' || c >= '\t' && c <= '\r'
@@ -72,7 +58,7 @@ func TestBuildNFAAcceptsWholeAlphabet(t *testing.T) {
 }
 
 func TestBuildNFAErrors(t *testing.T) {
-	for _, regex := range []string{"*", "+", "*a", "+a", "a.b", "a|b", "(a)", "é", "aあ", "a\x00", "\xff"} {
+	for _, regex := range []string{"*", "+", "*a", "+a", "a**", "a+*", "a.b", "a|b", "(a)", "é", "aあ", "a\x00", "\xff"} {
 		if _, err := BuildNFA(regex); err == nil {
 			t.Errorf("BuildNFA(%q): want error", regex)
 		}

@@ -32,14 +32,14 @@ func BuildNFA(regex string) (NFA, error) {
 		}
 		i++
 
-		// 連続する演算子は1つにまとめる。* が1つでもあれば0回を許すので * になる。
-		star, plus := false, false
-		for ; i < len(symbols) && (symbols[i] == '*' || symbols[i] == '+'); i++ {
+		// 演算子は1文字につき1つ。2つ目があれば、次の周で「前に文字が無い」エラーになる。
+		label, loop := c, false
+		if i < len(symbols) && (symbols[i] == '*' || symbols[i] == '+') {
+			loop = true
 			if symbols[i] == '*' {
-				star = true
-			} else {
-				plus = true
+				label = Epsilon
 			}
+			i++
 		}
 
 		if !seen[c] {
@@ -48,12 +48,8 @@ func BuildNFA(regex string) (NFA, error) {
 		}
 		from, to := len(nfa.Next)-1, len(nfa.Next)
 		nfa.Next = append(nfa.Next, map[rune][]int{})
-		label := c
-		if star {
-			label = Epsilon
-		}
 		nfa.Next[from][label] = append(nfa.Next[from][label], to)
-		if star || plus {
+		if loop {
 			nfa.Next[to][c] = append(nfa.Next[to][c], to)
 		}
 	}

@@ -72,16 +72,9 @@ func TestNFAToDFAEquivalent(t *testing.T) {
 			if len(dfa.Next) != c.states {
 				t.Errorf("状態数 = %d, want %d", len(dfa.Next), c.states)
 			}
-			words := []string{""}
-			for i := 0; i < len(words); i++ {
-				w := words[i]
+			for _, w := range words(string(c.nfa.Alphabet), 7) {
 				if got, want := dfa.Accepts(w), simulateNFA(c.nfa, w); got != want {
 					t.Errorf("%q: DFA = %v, NFA = %v", w, got, want)
-				}
-				if len(w) < 7 {
-					for _, r := range c.nfa.Alphabet {
-						words = append(words, w+string(r))
-					}
 				}
 			}
 		})

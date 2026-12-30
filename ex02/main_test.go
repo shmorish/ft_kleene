@@ -8,7 +8,7 @@ import (
 func TestKleeneStar(t *testing.T) {
 	for _, c := range []struct {
 		sigma string
-		m     int
+		m     uint
 		want  []string
 	}{
 		{"ab", 2, []string{"", "a", "aa", "ab", "b", "ba", "bb"}},
@@ -18,16 +18,9 @@ func TestKleeneStar(t *testing.T) {
 		{"baab", 1, []string{"", "b", "a"}}, // 重複は1回だけ、順序は出現順
 		{"あb", 1, []string{"", "あ", "b"}},
 	} {
-		got, err := KleeneStar(c.sigma, c.m)
-		if err != nil || !slices.Equal(got, c.want) {
-			t.Errorf("KleeneStar(%q, %d) = %q, %v, want %q", c.sigma, c.m, got, err, c.want)
+		if got := KleeneStar(c.sigma, c.m); !slices.Equal(got, c.want) {
+			t.Errorf("KleeneStar(%q, %d) = %q, want %q", c.sigma, c.m, got, c.want)
 		}
-	}
-}
-
-func TestKleeneStarNegative(t *testing.T) {
-	if _, err := KleeneStar("ab", -1); err == nil {
-		t.Error("KleeneStar(\"ab\", -1): want error")
 	}
 }
 
@@ -36,13 +29,10 @@ func TestKleeneStarCount(t *testing.T) {
 	sigma := "abcd"
 	for n := 0; n <= len(sigma); n++ {
 		want, power := 0, 1 // power = n^m
-		for m := 0; m <= 6; m++ {
+		for m := uint(0); m <= 6; m++ {
 			want += power
 			power *= n
-			words, err := KleeneStar(sigma[:n], m)
-			if err != nil {
-				t.Fatal(err)
-			}
+			words := KleeneStar(sigma[:n], m)
 			if len(words) != want {
 				t.Errorf("n=%d m=%d: %d words, want %d", n, m, len(words), want)
 			}

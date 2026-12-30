@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # ワークフローの action を更新する。同じ PR で .github/workflows/actions.lock も更新される
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
